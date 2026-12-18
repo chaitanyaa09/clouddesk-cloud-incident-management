@@ -1,0 +1,73 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 216 28% 97%;
+    --foreground: 222 47% 11%;
+    --surface: 0 0% 100%;
+    --surface-elevated: 216 33% 99%;
+    --surface-subtle: 214 24% 95%;
+    --border: 214 20% 89%;
+    --input: 214 20% 84%;
+    --ring: 238 78% 60%;
+    --primary: 238 78% 58%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 214 22% 94%;
+    --secondary-foreground: 222 47% 11%;
+    --muted: 214 20% 94%;
+    --muted-foreground: 215 16% 45%;
+    --accent: 216 28% 95%;
+    --accent-foreground: 222 47% 11%;
+    --destructive: 0 84% 58%;
+    --destructive-foreground: 0 0% 100%;
+  }
+
+  .dark {
+    --background: 224 36% 6%;
+    --foreground: 213 31% 95%;
+    --surface: 223 31% 9%;
+    --surface-elevated: 223 28% 12%;
+    --surface-subtle: 223 26% 14%;
+    --border: 221 21% 18%;
+    --input: 221 21% 22%;
+    --ring: 239 84% 67%;
+    --primary: 239 84% 67%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 222 24% 15%;
+    --secondary-foreground: 213 31% 95%;
+    --muted: 222 22% 15%;
+    --muted-foreground: 215 18% 63%;
+    --accent: 222 24% 14%;
+    --accent-foreground: 213 31% 95%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer utilities {
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
