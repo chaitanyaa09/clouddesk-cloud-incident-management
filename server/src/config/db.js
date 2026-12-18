@@ -4,20 +4,30 @@ const env = require('./env');
 let memoryServer = null;
 
 async function connectDB() {
-  let uri = env.mongodbUri;
+  if (env.nodeEnv === 'production' && env.useInMemoryDb) {
+    throw new Error('USE_IN_MEMORY_DB cannot be enabled in production.');
+  }
 
-  if (!uri && (env.useInMemoryDb || env.nodeEnv === 'test')) {
+  let uri = '';
+
+  if (env.nodeEnv === 'test') {
     const { MongoMemoryServer } = require('mongodb-memory-server');
     memoryServer = await MongoMemoryServer.create();
     uri = memoryServer.getUri();
-    if (env.nodeEnv !== 'test') {
-      console.warn('Warning: Using in-memory MongoDB instance for local development.');
-    }
+  } else if (env.useInMemoryDb) {
+    const { MongoMemoryServer } = require('mongodb-memory-server');
+    memoryServer = await MongoMemoryServer.create();
+    uri = memoryServer.getUri();
+    console.warn(
+      'Warning: Running in local DEMO mode (USE_IN_MEMORY_DB=true). All data will be lost when the backend stops.'
+    );
+  } else {
+    uri = env.mongodbUri;
   }
 
   if (!uri) {
     throw new Error(
-      'MONGODB_URI is not configured. Set MONGODB_URI in server/.env or set USE_IN_MEMORY_DB=true for local development.'
+      'MONGODB_URI is not configured. Set MONGODB_URI in server/.env or set USE_IN_MEMORY_DB=true for local demo mode.'
     );
   }
 

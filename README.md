@@ -1,135 +1,155 @@
-# CloudDesk — Cloud Operations & Incident Management Platform
+# CloudDesk — Cloud Operations & Incident Management SaaS
 
-CloudDesk is a full-stack MERN (MongoDB, Express.js, React, Node.js) SaaS platform built for software engineering, DevOps, and cloud operations teams to log incidents, track service health, assign responsibilities, and maintain a chronological operational activity log.
+CloudDesk is a full-stack MERN (MongoDB, Express.js, React, Node.js) cloud operations and incident management platform built for software engineering, DevOps, and technical support teams to log incidents, track service health, assign ownership, and maintain a chronological operational activity log.
 
 ---
 
-## 1. Problem Statement
-Small and medium engineering teams often track production incidents across scattered chat threads and spreadsheets, losing visibility into ownership, priority, resolution notes, and historical changes.
+## 1. Project Overview
+- **Problem Solved:** Engineering teams often track production incidents across scattered chat threads and spreadsheets, losing visibility into ownership, priority, resolution notes, and historical status transitions.
+- **Intended Users:** Software developers, DevOps engineers, cloud operations teams, technical support engineers, and engineering leads.
+- **Main Use Cases:** Logging and triaging incidents, monitoring manually maintained service health, viewing team workload distribution, and auditing incident activity timelines.
 
-## 2. Solution
-CloudDesk provides a unified incident command center with database-backed KPIs, 7-day UTC incident trends, role-based access control, manually maintained service health tracking, and a chronological activity timeline for every incident.
+---
 
-## 3. Key Features
-- **Cookie-Only Authentication & CSRF Protection:** Registration, login, logout, persistent sessions via `httpOnly` JWT cookies (no `localStorage` token exposure), `bcryptjs` password hashing, `Origin`/`Referer` + `X-Requested-With` CSRF protection, Zod request validation, Helmet, CORS, and rate limiting.
-- **Controlled Admin Bootstrap & RBAC:** Public registration always assigns `engineer`; initial `admin` setup uses `POST /api/auth/bootstrap-admin` with `ADMIN_BOOTSTRAP_SECRET` or `npm run seed`. Enforces `admin`, `engineer`, and `viewer` permissions on the backend.
-- **Operations Dashboard:** Real MongoDB-aggregated KPIs, 7-day Created vs. Resolved trend chart, Priority & Status breakdowns, Service Health overview, Recent Activity feed, and a dismissible onboarding checklist.
-- **Incident Management:** Full CRUD, atomic `INC-1001+` identifiers, priority (`critical`, `high`, `medium`, `low`), status (`open`, `investigating`, `resolved`), resolution notes, and inline triage controls.
-- **Activity Timeline:** Chronological audit log recording creation, status transitions, priority changes, assignments, updates, and resolutions.
-- **Search, Filters & Pagination:** Server-side search by title or `INC-` key, removable filter chips, sorting, and pagination.
-- **Service Health & Team Directory:** Manually maintained service status (`operational`, `degraded`, `partial_outage`, `major_outage`) and team workload metrics.
-- **Profile, Settings & Themes:** Update profile, change password, and switch between Light, Dark, and System themes.
+## 2. Key Features
+- **Dashboard & Analytics:** Real MongoDB-aggregated KPIs, 7-day UTC Created vs. Resolved trend chart, Priority & Status breakdowns, Service Health overview, Recent Activity feed, and a dismissible onboarding checklist.
+- **Incident Management:** Full CRUD, atomic `INC-1001+` identifiers, priority (`critical`, `high`, `medium`, `low`), status (`open`, `investigating`, `resolved`), resolution notes, inline triage controls, server-side search/filters/sorting, removable filter chips, and pagination.
+- **Activity Timelines:** Chronological audit log recording creation, status transitions, priority changes, assignments, updates, and resolutions.
+- **Service Health:** Manually maintained operational status (`operational`, `degraded`, `partial_outage`, `major_outage`) with criticality tiers and active incident counts.
+- **Team & Workload Overview:** Team directory showing active, resolved, and total assigned incidents with resolution progress bars and click-through incident modals.
+- **Authentication & CSRF Protection:** Cookie-only JWT authentication (`httpOnly` cookie, no `localStorage` token exposure), `bcryptjs` password hashing, `Origin`/`Referer` + `X-Requested-With` CSRF protection, Zod validation, Helmet, CORS, and rate limiting.
+- **Role-Based Access Control (RBAC):** Enforces `admin`, `engineer`, and `viewer` permissions on backend routes and ownership rules, with controlled one-time admin bootstrap.
+- **Light, Dark & System Themes:** Intentionally designed light and dark surfaces with `localStorage` and profile persistence.
 
-## 4. Technology Stack
+---
+
+## 3. Technology Stack
 - **Frontend:** React 18, Vite, Tailwind CSS, React Router v6, Axios, Recharts, Lucide React
-- **Backend:** Node.js, Express.js, Mongoose, Zod, `bcryptjs`, `jsonwebtoken`, Helmet, `express-rate-limit`
-- **Database:** MongoDB / MongoDB Atlas
+- **Backend:** Node.js, Express.js, Mongoose, Zod, `bcryptjs`, `jsonwebtoken`, Helmet, `cors`, `cookie-parser`, `morgan`, `express-rate-limit`
+- **Database:** MongoDB / MongoDB Memory Server (local demo & isolated test suites)
 - **Testing & Linting:** Jest, Supertest, `mongodb-memory-server`, Vitest, React Testing Library, ESLint
 
+---
+
+## 4. Screenshots
+
+### Dashboard (Light Mode)
+![CloudDesk Dashboard](docs/screenshots/01-dashboard.png)
+
+### Incidents List & Filters
+![CloudDesk Incidents](docs/screenshots/02-incidents.png)
+
+### Incident Details & Activity Timeline
+![CloudDesk Incident Detail](docs/screenshots/03-incident-detail.png)
+
+### Service Health Overview
+![CloudDesk Services](docs/screenshots/04-services.png)
+
+### Team & Workload Overview
+![CloudDesk Team](docs/screenshots/05-team.png)
+
+### Dashboard (Dark Mode)
+![CloudDesk Dark Mode](docs/screenshots/06-dark-mode.png)
+
+---
+
 ## 5. Architecture & Workspace Model
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full layered architecture, Mongoose schemas, RBAC matrix, and authentication/CSRF design.
+- **Frontend -> Backend:** Axios (`client/src/services/api.js`) communicates with Express (`/api`) via the Vite dev proxy (`http://localhost:5173` -> `http://localhost:5000`) using `withCredentials: true` and `X-Requested-With: XMLHttpRequest`.
+- **Backend Layers:** `routes/` -> `middleware/` (`protect`, `authorize`, `validate`, `csrfProtection`) -> `controllers/` -> `services/` -> `models/` (Mongoose schemas & indexes).
+- **Database:** Five collections (`users`, `services`, `incidents`, `activities`, `counters`).
+- See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/API.md](docs/API.md) for full details.
 
-> **Workspace Scope:** CloudDesk currently operates as a **single shared-workspace team platform** (not a multi-tenant organization-isolated SaaS).
+---
 
-## 6. Folder Structure
-```text
-├── client/                 # React + Vite frontend
-│   ├── src/
-│   │   ├── components/     # Reusable UI primitives, grouped shell, incident modal
-│   │   ├── contexts/       # AuthContext, ThemeContext, ToastContext
-│   │   ├── pages/          # Dashboard, Incidents, Detail, Services, Team, Settings, Auth
-│   │   ├── services/       # Axios API client (withCredentials + CSRF header)
-│   │   ├── tests/          # Vitest + RTL tests
-│   │   └── utils/          # Formatting and class helpers
-│   └── vercel.json
-├── server/                 # Express + Mongoose backend
-│   ├── src/
-│   │   ├── config/         # Environment & MongoDB connection
-│   │   ├── controllers/    # HTTP request handlers
-│   │   ├── middleware/     # Cookie auth, CSRF, validation, rate limiting, error handling
-│   │   ├── models/         # User, Incident, Service, Activity, Counter
-│   │   ├── routes/         # REST API routes with RBAC
-│   │   ├── services/       # Business logic & aggregations
-│   │   ├── utils/          # ApiError, asyncHandler, seed script
-│   │   └── validators/     # Zod schemas
-│   └── tests/              # Jest + Supertest integration & security tests
-├── docs/                   # Architecture, API, Test Report, Code0 Log, Interview Guide
-└── render.yaml             # Render backend deployment config
-```
-
-## 7. API Documentation
-See [docs/API.md](docs/API.md) for all endpoints, query parameters, and response envelopes.
-
-## 8. Installation, Environment & Admin Bootstrap
+## 6. Local Installation & Startup
 
 ### Prerequisites
 - Node.js 20+ and npm
-- MongoDB Atlas URI (or set `USE_IN_MEMORY_DB=true` in `server/.env` for local testing without a MongoDB server)
 
-### Setup
-```bash
-# 1. Install backend dependencies
+### Install Dependencies
+```powershell
+# Backend
 cd server
 npm install
-cp .env.example .env
+copy .env.example .env
 
-# 2. Install frontend dependencies
-cd ../client
+# Frontend
+cd ..\client
 npm install
-cp .env.example .env
+copy .env.example .env
 ```
 
-Edit `server/.env`:
-- `MONGODB_URI`: Your MongoDB Atlas connection string (or `USE_IN_MEMORY_DB=true` for ephemeral local dev).
-- `JWT_SECRET`: Strong random secret (>= 32 chars in production).
-- `CLIENT_URL`: Comma-separated allowed frontend origins (e.g. `http://localhost:5173` or your Vercel URL).
-- `ADMIN_BOOTSTRAP_SECRET`: Optional one-time secret (>= 16 chars) to enable `POST /api/auth/bootstrap-admin`. Never expose this in frontend code.
-
-### Administrator Setup
-1. **Via API (one-time):** Set `ADMIN_BOOTSTRAP_SECRET` in `server/.env` and send a `POST /api/auth/bootstrap-admin` request with `{ name, email, password, confirmPassword, bootstrapSecret }` and header `X-Requested-With: XMLHttpRequest`. Subsequent calls return `409`.
-2. **Via Offline Seed:** Run `cd server && npm run seed` on an empty database.
-
-## 9. Local Development
-```bash
-# Terminal 1 (Backend on http://localhost:5000)
+### Start Backend & Frontend (Separate Terminals)
+**Terminal 1 — Backend (`http://localhost:5000`):**
+```powershell
 cd server
 npm run dev
+```
 
-# Terminal 2 (Frontend on http://localhost:5173)
+**Terminal 2 — Frontend (`http://localhost:5173`):**
+```powershell
 cd client
 npm run dev
 ```
 
-## 10. Testing Instructions
-```bash
-# Backend integration & security tests (Jest + Supertest)
+---
+
+## 7. Local Demo Database (`USE_IN_MEMORY_DB=true`)
+To run CloudDesk locally without installing MongoDB Community Server or creating a MongoDB Atlas account, configure `server/.env`:
+```env
+NODE_ENV=development
+PORT=5000
+USE_IN_MEMORY_DB=true
+CLIENT_URL=http://localhost:5173
+```
+- **How it works:** Starts `mongodb-memory-server` automatically in development mode.
+- **Important Warning:** In-memory demo data is **not persistent** — all users, services, incidents, and activities disappear when the backend server stops.
+- **Production Guard:** `USE_IN_MEMORY_DB=true` is strictly blocked when `NODE_ENV=production`.
+- **Switching to Persistent Local MongoDB Later:** Install MongoDB Community Server on port `27017`, set `USE_IN_MEMORY_DB=false`, and set `MONGODB_URI=mongodb://127.0.0.1:27017/clouddesk` in `server/.env`. (CloudDesk never silently falls back to in-memory if a configured persistent connection fails.)
+
+---
+
+## 8. Environment Variables (Placeholders Only)
+See [server/.env.example](server/.env.example) and [client/.env.example](client/.env.example):
+- `NODE_ENV` — `development` | `production` | `test`
+- `PORT` — Backend port (`5000`)
+- `USE_IN_MEMORY_DB` — `true` for ephemeral local demo mode, `false` for persistent MongoDB
+- `MONGODB_URI` — MongoDB connection string (`mongodb://127.0.0.1:27017/clouddesk` or Atlas URI)
+- `JWT_SECRET` — Strong random secret (>= 32 chars in production)
+- `JWT_EXPIRES_IN` — Token lifetime (e.g. `7d`)
+- `COOKIE_NAME` — Cookie name (`clouddesk_token`)
+- `ADMIN_BOOTSTRAP_SECRET` — Optional one-time secret (>= 16 chars) for `POST /api/auth/bootstrap-admin`
+- `CLIENT_URL` — Allowed frontend origin (`http://localhost:5173`)
+- `VITE_API_URL` — Frontend API base path (`/api` in dev)
+
+---
+
+## 9. Testing & Verification
+```powershell
+# Backend integration & security tests (Jest + Supertest + isolated MongoDB Memory Server)
 cd server
 npm test
 npm run lint
 
-# Frontend unit/component tests (Vitest + RTL)
+# Frontend unit/component tests (Vitest + React Testing Library)
 cd client
 npm test
 npm run lint
 npm run build
 ```
-See [docs/TEST_REPORT.md](docs/TEST_REPORT.md) for observed test results.
+- **Observed Results:** Backend `23/23` tests passed (4 suites), Frontend `6/6` tests passed (2 files), `0` ESLint errors on both backend and frontend, and Vite production build succeeded. See [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
 
-## 11. Deployment
-- **Backend (Render):** Use `render.yaml` (`rootDir: server`, `buildCommand: npm install`, `startCommand: npm start`, health check `/api/health`). Configure `MONGODB_URI`, `JWT_SECRET`, `CLIENT_URL`, and optionally `ADMIN_BOOTSTRAP_SECRET`.
-- **Frontend (Vercel):** Deploy `client/` with `client/vercel.json` for SPA rewrites and set `VITE_API_URL=https://<your-render-service>.onrender.com/api`.
+---
 
-## 12. Screenshots
-*Pending capture:* Run the application locally (`npm run dev` in `server/` and `client/`) or open the deployed Vercel URL and add genuine screenshots (Dashboard Light/Dark, Incidents, Incident Detail Timeline, Services, Team, Mobile view) under `docs/screenshots/` before final submission.
+## 10. Code0 & Interview Documentation
+- **Code0 Log:** See [docs/CODE0_LOG.md](docs/CODE0_LOG.md) *(pending genuine execution in VS Code with `frigga.code0`)*.
+- **Interview Guide:** See [docs/INTERVIEW_GUIDE.md](docs/INTERVIEW_GUIDE.md).
 
-## 13. Code0 Development Experience
-See [docs/CODE0_LOG.md](docs/CODE0_LOG.md) for the Code0 (`frigga.code0`) activity log and prompts. *(Code0 remains pending user execution in VS Code.)*
+---
 
-## 14. Known Limitations & Future Improvements
-- **Shared Workspace:** Currently operates as a single shared workspace rather than multi-tenant isolated organizations.
+## 11. Known Limitations
+- **Shared Workspace:** Operates as a single shared workspace; there is no organization-level multi-tenant isolation.
 - **Service Health:** Manually maintained operational status rather than automated external infrastructure probing.
-- **Activity Log Lifecycle:** Activity entries cannot be edited via API, but deleting an incident (by reporter or admin) also deletes its associated activities.
-- **Live Links:** Add live Render/Vercel deployment URLs once deployed.
-
-## 15. Interview Preparation
-See [docs/INTERVIEW_GUIDE.md](docs/INTERVIEW_GUIDE.md) for a complete walkthrough of CloudDesk's implementation and sample interview Q&A.
+- **Local Demo Mode:** In-memory database (`USE_IN_MEMORY_DB=true`) is not persistent across backend restarts.
+- **Deployment:** Not yet deployed to production hosting (Render/Vercel configs are included as templates only).
+- **Activity Log Lifecycle:** Activity entries cannot be edited directly, though deleting an incident (by reporter or admin) also removes its associated activity records.

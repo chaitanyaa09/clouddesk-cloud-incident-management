@@ -20,6 +20,9 @@ const env = {
 };
 
 if (env.nodeEnv === 'production') {
+  if (env.useInMemoryDb) {
+    throw new Error('USE_IN_MEMORY_DB cannot be enabled in production');
+  }
   if (!env.mongodbUri) {
     throw new Error('MONGODB_URI must be defined in production');
   }
